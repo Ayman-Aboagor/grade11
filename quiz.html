@@ -65,15 +65,20 @@ button{font:inherit;cursor:pointer}
   <section id="start" class="card">
     <h1>Quick <em>Check</em></h1>
     <p class="muted">6 questions, one per Concept. Your score appears right after you finish.</p>
-    <div class="chips"><span class="chip">&#9201; 10 minutes</span><span class="chip">6 questions</span><span class="chip">30 points</span><span class="chip">Auto-submits at 0:00</span></div>
-    <p class="muted">Once you start, the timer keeps running even if you refresh the page. Questions and answer choices are shuffled for each student.</p>
+    <div class="chips"><span class="chip">&#9201; <span id="dmin">15</span> minutes</span><span class="chip">6 questions</span><span class="chip">30 points</span><span class="chip">One attempt only</span></div><p id="win" class="muted"></p>
+    <p class="muted">You can enter the quiz only once. Once you start, the timer keeps running even if you refresh or close the page, and your answers are submitted automatically when time ends. Questions and answer choices are shuffled for each student.</p><p id="err" class="note" style="color:#ff9aa8;font-weight:700"></p>
     <label class="n" for="nm">Your full name</label>
     <input id="nm" type="text" autocomplete="name" maxlength="60" placeholder="Type your name" />
     <button id="go" class="btn" disabled>Start the quiz</button>
   </section>
 
+  <section id="blocked" class="card hidden">
+    <h1 id="bt">Quiz closed</h1>
+    <p id="bm" class="muted"></p>
+  </section>
+
   <section id="run" class="hidden">
-    <div class="bar"><div id="tm" class="timer">10:00</div><div class="prog"><i id="pg"></i></div><div id="ct" class="cnt">0 / 6</div></div>
+    <div class="bar"><div id="tm" class="timer">15:00</div><div class="prog"><i id="pg"></i></div><div id="ct" class="cnt">0 / 6</div></div>
     <div id="qc" class="card q"></div>
     <div class="nav"><button id="pv" class="btn ghost">Back</button><button id="nx" class="btn">Next</button></div>
     <div id="dots" class="dots" aria-label="Questions"></div>
@@ -84,19 +89,21 @@ button{font:inherit;cursor:pointer}
     <div class="card score">
       <p id="why" class="muted"></p>
       <div class="big" id="sc"></div>
+      <div id="gr" style="font-size:22px;font-weight:800;color:#fff;margin:6px 0"></div>
       <p id="nm2" style="font-weight:700;font-size:18px"></p>
       <p id="msg" class="muted"></p>
       <p id="sv" class="note"></p>
     </div>
     <div id="rv"></div>
-    <button id="again" class="btn ghost">Close</button>
+    
   </section>
 </div>
 <script>
 (function(){
 'use strict';
 // ---- settings ----
-var DURATION=600; // seconds
+var DURATION=900; // seconds (can be overridden by quiz-config.json)
+var CFG={open:null,close:null,namesUrl:""};
 var PTS=5;
 var SUBMIT_URL="https://docs.google.com/forms/d/e/1FAIpQLSfXCgtRo8nk1wEOgeOoyyKnWblS_b_6wB55H4RHz8P3cifwTw/formResponse"; // Google Form formResponse endpoint
 var F={name:"entry.1471582137",score:"entry.1575645650",time:"entry.1412652070",detail:"entry.1873471584"};
@@ -119,11 +126,14 @@ var S=null,cur=0,tick=null,done=false;
 function newState(name){
   var order=shuffle([0,1,2,3,4,5]),opts={};
   Q.forEach(function(q,i){opts[i]=shuffle([0,1,2,3])});
-  return {name:name,start:Date.now(),order:order,opts:opts,ans:{},cur:0,submitted:false};
+  return {name:name,start:now(),order:order,opts:opts,ans:{},cur:0,submitted:false};
 }
 function fmt(s){s=Math.max(0,s);var m=Math.floor(s/60),r=s%60;return m+":"+(r<10?"0":"")+r}
-function left(){return Math.max(0,DURATION-Math.floor((Date.now()-S.start)/1000))}
-function show(id){["start","run","end"].forEach(function(x){$(x).classList.toggle("hidden",x!==id)})}
+var SKEW=0; // server time minus device time (ms)
+function now(){return Date.now()+SKEW}
+function endAt(){var e=S.start+DURATION*1000;if(CFG.close)e=Math.min(e,Date.parse(CFG.close));return e}
+function left(){return Math.max(0,Math.ceil((endAt()-now())/1000))}
+function show(id){["start","run","end","blocked"].forEach(function(x){$(x).classList.toggle("hidden",x!==id)})}
 function render(){
   var qi=S.order[cur],q=Q[qi],L="ABCD";
   var h='<span class="tag">'+q.tag+'</span><h2>'+(cur+1)+'. '+q.q+'</h2>';
@@ -154,7 +164,7 @@ function finish(why){
     var a=S.ans[i],ok=a===q.a;if(ok)score+=PTS;
     det.push("Q"+q.id+":"+(a===undefined?"-":"ABCD"[a])+(ok?"+":"x"));
   });
-  var used=Math.min(DURATION,Math.floor((Date.now()-S.start)/1000));
+  var used=Math.max(0,Math.min(DURATION,Math.floor((Math.min(now(),endAt())-S.start)/1000)));
   S.submitted=true;S.result={score:score,used:used,detail:det.join(" "),why:why||""};save();
   showEnd(why);
   send(S.name,score,used,det.join(" ")+(why&&why.indexOf("Time")===0?" [auto]":""));
@@ -164,7 +174,7 @@ function showEnd(why){
   $("why").textContent=why||"";
   $("sc").textContent=r.score+" / "+(Q.length*PTS);
   $("nm2").textContent=S.name+" \u00b7 "+fmt(r.used)+" used";
-  var p=r.score/(Q.length*PTS);
+  var p=r.score/(Q.length*PTS);var pc=Math.round(p*100);var gr=pc>=90?"Excellent":pc>=75?"Very good":pc>=60?"Good":"Needs review";$("gr").textContent=pc+"% \u00b7 "+gr;
   $("msg").textContent=p>=1?"Perfect. Excellent work!":p>=.8?"Very strong. Check the one you missed below.":p>=.5?"Good start. Review the explanations below.":"Review the explanations below and try again with Mr. Ayman Abo3Gor's videos.";
   var h="";
   S.order.forEach(function(qi,n){
@@ -190,10 +200,44 @@ function send(name,score,used,detail){
   .catch(function(){$("sv").textContent="No connection. Keep this page open, your result will be sent when you are back online.";try{localStorage.setItem("qc_pending",JSON.stringify(p))}catch(e){}});
 }
 window.addEventListener("online",function(){try{var p=JSON.parse(localStorage.getItem("qc_pending"));if(p){post(p).then(function(){localStorage.removeItem("qc_pending");$("sv").textContent="Your result was sent to Mr. Ayman Abo3Gor."})}}catch(e){}});
+// ---- config, server time, window ----
+function fmtT(iso){try{return new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:true}).format(new Date(iso))+" (Cairo time)"}catch(e){return iso}}
+function norm(n){return n.toLowerCase().replace(/\s+/g," ").trim()}
+function blockMsg(t,m){$("bt").textContent=t;$("bm").textContent=m;show("blocked")}
+function checkWindow(){
+  var n=now();
+  if(CFG.open&&n<Date.parse(CFG.open)){blockMsg("Quiz not open yet","This quiz opens on "+fmtT(CFG.open)+(CFG.close?" and closes on "+fmtT(CFG.close):"")+". Come back then.");return false}
+  if(CFG.close&&n>=Date.parse(CFG.close)){blockMsg("Quiz closed","This quiz closed on "+fmtT(CFG.close)+". Please contact Mr. Ayman Abo3Gor.");return false}
+  return true;
+}
+function loadCfg(){
+  return fetch("quiz-config.json?t="+Date.now(),{cache:"no-store"}).then(function(r){
+    var d=r.headers.get("date");if(d){var t=Date.parse(d);if(!isNaN(t))SKEW=t-Date.now()}
+    return r.json();
+  }).then(function(c){if(c.open)CFG.open=c.open;if(c.close)CFG.close=c.close;if(c.namesUrl)CFG.namesUrl=c.namesUrl;if(c.duration)DURATION=c.duration;$("dmin").textContent=Math.round(DURATION/60)}).catch(function(){});
+}
+function usedNames(){
+  if(!CFG.namesUrl)return Promise.resolve([]);
+  var ctl=window.AbortController?new AbortController():null;var tm=setTimeout(function(){ctl&&ctl.abort()},4000);
+  return fetch(CFG.namesUrl+(CFG.namesUrl.indexOf("?")>-1?"&":"?")+"t="+Date.now(),{cache:"no-store",signal:ctl?ctl.signal:undefined}).then(function(r){return r.text()}).then(function(t){clearTimeout(tm);
+    return t.split(/\r?\n/).map(function(x){return norm(x.replace(/^"|"$/g,"").replace(/""/g,'"'))}).filter(Boolean)}).catch(function(){clearTimeout(tm);return []});
+}
 // ---- events ----
-$("nm").addEventListener("input",function(){$("go").disabled=this.value.trim().length<2});
+$("nm").addEventListener("input",function(){$("go").disabled=this.value.trim().length<2;$("err").textContent=""});
 $("nm").addEventListener("keydown",function(e){if(e.key==="Enter"&&!$("go").disabled)$("go").click()});
-$("go").addEventListener("click",function(){S=newState($("nm").value.trim());save();begin()});
+$("go").addEventListener("click",function(){
+  var name=$("nm").value.trim();$("go").disabled=true;$("err").textContent="Checking...";
+  loadCfg().then(function(){
+    if(!checkWindow())return;
+    return usedNames().then(function(list){
+      if(list.indexOf(norm(name))>-1){$("err").textContent="This name has already taken the quiz. Each student can enter only once.";$("go").disabled=false;return}
+      if(load()){blockMsg("Already started","This device has already been used for this quiz. Each student can enter only once.");return}
+      S=newState(name);save();
+      post({name:name,score:"",used:"",detail:"STARTED"}).catch(function(){});
+      $("err").textContent="";begin();
+    });
+  });
+});
 $("qc").addEventListener("click",function(e){
   var b=e.target.closest(".opt");if(!b||done)return;
   S.ans[S.order[cur]]=+b.getAttribute("data-oi");S.cur=cur;save();render();
@@ -206,14 +250,20 @@ $("nx").addEventListener("click",function(){
 });
 $("pv").addEventListener("click",function(){if(cur>0){cur--;S.cur=cur;save();render()}});
 $("dots").addEventListener("click",function(e){var b=e.target.closest(".dot");if(b){cur=+b.getAttribute("data-i");S.cur=cur;save();render()}});
-$("again").addEventListener("click",function(){try{localStorage.removeItem(KEY)}catch(e){}location.reload()});
-// resume
-var old=load();
-if(old&&old.start&&old.order){S=old;
-  if(S.submitted){done=true;showEnd(S.result.why)}
-  else if(left()>0){begin()}
-  else{finish("Time is up. Your answers were submitted automatically.")}
-}
+// ---- start-up ----
+loadCfg().then(function(){
+  var old=load();
+  if(old&&old.start&&old.order){S=old;
+    if(S.submitted){done=true;showEnd(S.result.why)}
+    else if(left()>0){begin()}
+    else{finish("Time is up. Your answers were submitted automatically.")}
+    return;
+  }
+  if(CFG.open||CFG.close){
+    var t=[];if(CFG.open)t.push("Opens: "+fmtT(CFG.open));if(CFG.close)t.push("Closes: "+fmtT(CFG.close));$("win").textContent=t.join(" \u00b7 ");
+  }
+  checkWindow();
+});
 })();
 </script>
 </body>
