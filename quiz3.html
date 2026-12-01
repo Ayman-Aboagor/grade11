@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#0b1437" />
+<link rel="icon" type="image/png" href="./icon-64.png" />
+<title>Quick Check 3 | Mr. Ayman Abo3Gor</title>
+<style>
+*{box-sizing:border-box}
+:root{--navy:#0b1437;--blue:#2a46c8;--gold:#ffd166;--violet:#7c3aed;--ink:#fff;--soft:#c9d3ff;--ok:#2ee59d;--bad:#ff5d73}
+html,body{margin:0;background:var(--navy);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100vh;background:radial-gradient(900px 500px at 85% -10%,#2a46c855,transparent 60%),radial-gradient(700px 480px at -10% 110%,#7c3aed40,transparent 60%),var(--navy)}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 80px}
+.top{display:flex;align-items:center;gap:12px;padding:6px 0 14px}
+.top img{width:52px;height:52px;border-radius:14px;object-fit:cover;border:2px solid var(--gold)}
+.top b{display:block;font-size:17px}.top span{color:var(--soft);font-size:13px}
+.card{background:linear-gradient(160deg,#1d2a78,#101a52 70%);border:1px solid #ffffff2a;border-radius:20px;padding:22px;box-shadow:0 14px 40px #0008;margin-bottom:16px}
+h1{margin:0 0 6px;font-size:28px;line-height:1.2}
+h1 em{font-style:normal;color:var(--gold)}
+p{margin:8px 0}.muted{color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{background:#ffffff1f;border:1px solid #ffffff44;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
+label.n{display:block;font-weight:700;margin:16px 0 6px}
+input[type=text]{width:100%;padding:14px 16px;border-radius:14px;border:2px solid #ffffff44;background:#0b1437;color:#fff;font-size:17px}
+input[type=text]:focus{outline:none;border-color:var(--gold)}
+button{font:inherit;cursor:pointer}
+.btn{display:inline-block;margin-top:18px;padding:14px 26px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--gold),#ffb347);color:var(--navy);font-weight:800;font-size:17px;min-height:48px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:#ffffff1f;color:#fff;border:1px solid #ffffff55}
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px 14px;margin:0 -16px 14px;background:#0b1437f0;border-bottom:1px solid #ffffff26;backdrop-filter:blur(6px)}
+.timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:22px;color:var(--gold);min-width:74px}
+.timer.low{color:var(--bad);animation:p 1s infinite}
+@keyframes p{50%{opacity:.45}}
+.prog{flex:1;height:10px;background:#ffffff22;border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--violet),var(--gold));transition:width .3s}
+.cnt{font-size:13px;color:var(--soft);white-space:nowrap}
+.q .tag{display:inline-block;background:#ffffff2e;border:1px solid #ffffff55;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;letter-spacing:.04em;margin-bottom:8px}
+.q h2{margin:0 0 14px;font-size:20px;line-height:1.35}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:9px 0;padding:14px 16px;border-radius:14px;border:2px solid #ffffff3a;background:#0b143788;color:#fff;font-size:17px;min-height:52px}
+.opt .k{flex:none;width:30px;height:30px;border-radius:50%;background:#ffffff22;display:grid;place-items:center;font-weight:800;font-size:14px}
+.opt:hover{border-color:var(--gold)}
+.opt.sel{border-color:var(--gold);background:#ffd16622}.opt.sel .k{background:var(--gold);color:var(--navy)}
+.opt:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.opt.right{border-color:var(--ok);background:#2ee59d22}.opt.wrong{border-color:var(--bad);background:#ff5d7322}
+.opt[disabled]{cursor:default}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:8px}
+.dots{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.dot{width:38px;height:38px;border-radius:12px;border:2px solid #ffffff44;background:transparent;color:#fff;font-weight:700}
+.dot.done{background:var(--blue);border-color:var(--blue)}.dot.cur{border-color:var(--gold)}
+.score{text-align:center}
+.big{font-size:64px;font-weight:900;color:var(--gold);line-height:1}
+.exp{margin-top:10px;padding:10px 14px;border-left:4px solid var(--gold);background:#ffffff14;border-radius:8px;color:#e6ebff;font-size:15px}
+.rv{margin-top:16px}.rv h3{margin:0 0 6px;font-size:17px}
+.st{font-weight:800}.st.ok{color:var(--ok)}.st.no{color:var(--bad)}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+.hidden{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><img src="./assets/logo-B6Pu74cL.jpg" alt="Mr. Ayman Abo3Gor crest"><div><b>Mr. Ayman Abo3Gor</b><span>Prep 3 Math</span></div></div>
+
+  <section id="start" class="card">
+    <h1>Quick <em>Check 3</em></h1>
+    <p class="muted">10 multiple-choice questions on Concepts 1 and 2. Work each one out step by step before you choose. Your score appears right after you finish.</p>
+    <div class="chips"><span class="chip">&#9201; <span id="dmin">30</span> minutes</span><span class="chip">10 questions</span><span class="chip">50 points</span><span class="chip">One attempt only</span></div><p id="win" class="muted"></p>
+    <p class="muted">You can enter the quiz only once. Once you start you have 30 minutes. <b>Stay on this page.</b> If you switch to another app, tab or window, pull down a notification, open anything over the page, or close it, your quiz is submitted automatically at once and cannot be reopened. Your answers are also submitted automatically when time ends. Questions and answer choices are shuffled for each student.</p><p id="err" class="note" style="color:#ff9aa8;font-weight:700"></p>
+    <label class="n" for="nm">Your full name</label>
+    <input id="nm" type="text" autocomplete="name" maxlength="60" placeholder="Type your name" />
+    <button id="go" class="btn" disabled>Start the quiz</button>
+  </section>
+
+  <section id="blocked" class="card hidden">
+    <h1 id="bt">Quiz closed</h1>
+    <p id="bm" class="muted"></p>
+  </section>
+
+  <section id="run" class="hidden">
+    <div class="bar"><div id="tm" class="timer">30:00</div><div class="prog"><i id="pg"></i></div><div id="ct" class="cnt">0 / 10</div></div>
+    <div id="qc" class="card q"></div>
+    <div class="nav"><button id="pv" class="btn ghost">Back</button><button id="nx" class="btn">Next</button></div>
+    <div id="dots" class="dots" aria-label="Questions"></div>
+    <p class="note">You can go back and change answers until you press Submit or time runs out. Leaving this page submits the quiz.</p>
+  </section>
+
+  <section id="end" class="hidden">
+    <div class="card score">
+      <p id="why" class="muted"></p>
+      <div class="big" id="sc"></div>
+      <div id="gr" style="font-size:22px;font-weight:800;color:#fff;margin:6px 0"></div>
+      <p id="nm2" style="font-weight:700;font-size:18px"></p>
+      <p id="msg" class="muted"></p>
+      <p id="sv" class="note"></p>
+    </div>
+    <div id="rv"></div>
+    
+  </section>
+</div>
+<script>
+(function(){
+'use strict';
+// ---- settings ----
+var DURATION=1800; // seconds (can be overridden by quiz-config.json)
+var CFG={open:null,close:null,namesUrl:""};
+var PTS=5;
+var SUBMIT_URL="https://docs.google.com/forms/d/e/1FAIpQLSf-vsRatCiAkNfHe1ltx05F1OA-IT8RJYZ8y4f_yTt_ug7QHw/formResponse"; // Google Form formResponse endpoint
+var F={name:"entry.646999162",score:"entry.437450600",time:"entry.675670693",detail:"entry.2000881244"};
+var KEY="qc3_state_v1";
+// ---- questions (answer index in `a`, lightly encoded) ----
+var Q=[
+{id:1,tag:"Concept 1 \u00b7 Powers of Powers",q:"Simplify (2\u00b3)\u2074 \u00d7 (2\u207b\u00b2)\u00b3.",o:["64", "128", "1/64", "4096"],a:0,e:"Power of a power: multiply the exponents. (2\u00b3)\u2074 = 2\u00b9\u00b2 and (2\u207b\u00b2)\u00b3 = 2\u207b\u2076. Same base, so add the exponents: 2\u00b9\u00b2 \u00d7 2\u207b\u2076 = 2\u2076 = 64."},
+{id:2,tag:"Concept 1 \u00b7 Powers of Powers",q:"Simplify (3\u2074)\u00b3 \u00d7 (3\u207b\u00b2)\u2074 \u00f7 3\u00b2.",o:["81", "9", "3", "27"],a:1,e:"(3\u2074)\u00b3 = 3\u00b9\u00b2 and (3\u207b\u00b2)\u2074 = 3\u207b\u2078. Multiply: 3\u00b9\u00b2\u207b\u2078 = 3\u2074. Then divide by 3\u00b2: 3\u2074\u207b\u00b2 = 3\u00b2 = 9."},
+{id:3,tag:"Concept 2 \u00b7 Exponential Equations",q:"Solve 4^(x + 1) = 8^(x \u2212 1).",o:["x = 5", "x = \u22125", "x = 1", "x = 7"],a:0,e:"Write both sides with base 2: 4 = 2\u00b2 and 8 = 2\u00b3. So 2^(2x + 2) = 2^(3x \u2212 3). The bases are equal, so the exponents are equal: 2x + 2 = 3x \u2212 3, which gives x = 5."},
+{id:4,tag:"Concept 1 \u00b7 Powers of Powers",q:"Simplify (x\u00b3)\u2074 \u00d7 x\u207b\u2075 \u00f7 [(x\u00b2)\u00b3 \u00d7 x\u207b\u00b2], then find the value when x = 2.",o:["2", "8", "32", "64"],a:1,e:"Top: (x\u00b3)\u2074 \u00d7 x\u207b\u2075 = x\u00b9\u00b2\u207b\u2075 = x\u2077. Bottom: (x\u00b2)\u00b3 \u00d7 x\u207b\u00b2 = x\u2076\u207b\u00b2 = x\u2074. Divide: x\u2077\u207b\u2074 = x\u00b3. When x = 2: 2\u00b3 = 8."},
+{id:5,tag:"Concept 1 \u00b7 Powers of Powers",q:"Simplify (2a\u207b\u00b9b\u00b2)\u00b3 \u00d7 (a\u00b2b\u207b\u00b9)\u2074.",o:["8a\u2075b\u00b2", "6a\u2075b\u00b2", "8a\u00b9\u00b9b\u00b2", "8a\u207b\u2075b\u00b2"],a:0,e:"First bracket: 2\u00b3 a\u207b\u00b3 b\u2076 = 8a\u207b\u00b3b\u2076. Second bracket: a\u2078b\u207b\u2074. Multiply and add exponents of the same base: 8 \u00d7 a\u207b\u00b3\u207a\u2078 \u00d7 b\u2076\u207b\u2074 = 8a\u2075b\u00b2."},
+{id:6,tag:"Concept 1 \u00b7 Powers of Powers",q:"Simplify (x\u00b3y\u207b\u00b2 / x\u207b\u00b9y\u2074)\u00b2.",o:["x\u2074/y\u2076", "x\u2078y\u00b9\u00b2", "x\u2078/y\u00b9\u00b2", "x\u2074y\u2076"],a:2,e:"Inside the bracket: x\u00b3\u207b(\u207b\u00b9) = x\u2074 and y\u207b\u00b2\u207b\u2074 = y\u207b\u2076. So the bracket is x\u2074y\u207b\u2076. Square it: x\u2078y\u207b\u00b9\u00b2 = x\u2078/y\u00b9\u00b2."},
+{id:7,tag:"Concept 1 \u00b7 Powers of Powers",q:"If 2^x = 3, what is the value of 4^(x + 1)?",o:["18", "12", "36", "81"],a:2,e:"4^(x + 1) = (2\u00b2)^(x + 1) = 2^(2x + 2) = (2^x)\u00b2 \u00d7 2\u00b2. Replace 2^x by 3: 3\u00b2 \u00d7 4 = 9 \u00d7 4 = 36."},
+{id:8,tag:"Concept 1 \u00b7 Powers of Powers",q:"If 5^a = 2, what is the value of 25^a + 125^a?",o:["10", "12", "32", "6"],a:1,e:"25^a = (5\u00b2)^a = (5^a)\u00b2 = 2\u00b2 = 4. 125^a = (5\u00b3)^a = (5^a)\u00b3 = 2\u00b3 = 8. The sum is 4 + 8 = 12."},
+{id:9,tag:"Concept 2 \u00b7 Exponential Equations",q:"Solve (2/3)^(x \u2212 1) = 9/4.",o:["x = 3", "x = \u22121", "x = 1", "x = \u22123"],a:1,e:"9/4 = (3/2)\u00b2 = (2/3)\u207b\u00b2. So (2/3)^(x \u2212 1) = (2/3)\u207b\u00b2. The bases are equal, so x \u2212 1 = \u22122, which gives x = \u22121."},
+{id:10,tag:"Concept 2 \u00b7 Exponential Equations",q:"Solve 3^(x\u00b2) = 9^(x + 4).",o:["x = 4 only", "x = \u22124 or x = 2", "x = 4 or x = \u22122", "x = 2 or x = 8"],a:2,e:"9 = 3\u00b2, so 9^(x + 4) = 3^(2x + 8). Then x\u00b2 = 2x + 8, so x\u00b2 \u2212 2x \u2212 8 = 0, which factors as (x \u2212 4)(x + 2) = 0. So x = 4 or x = \u22122."}
+];
+var $=function(i){return document.getElementById(i)};
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var S=null,cur=0,tick=null,done=false;
+// state: {name,start,order:[qIndex...],opts:{qIndex:[optIndex...]},ans:{qIndex:optIndex},submitted:bool,result}
+function newState(name){
+  var order=shuffle([0,1,2,3,4,5,6,7,8,9]),opts={};
+  Q.forEach(function(q,i){opts[i]=shuffle([0,1,2,3])});
+  return {name:name,start:now(),order:order,opts:opts,ans:{},cur:0,submitted:false};
+}
+function fmt(s){s=Math.max(0,s);var m=Math.floor(s/60),r=s%60;return m+":"+(r<10?"0":"")+r}
+var SKEW=0; // server time minus device time (ms)
+function now(){return Date.now()+SKEW}
+function endAt(){var e=S.start+DURATION*1000;if(CFG.close)e=Math.min(e,Date.parse(CFG.close));return e}
+function left(){return Math.max(0,Math.ceil((endAt()-now())/1000))}
+function show(id){["start","run","end","blocked"].forEach(function(x){$(x).classList.toggle("hidden",x!==id)})}
+function render(){
+  var qi=S.order[cur],q=Q[qi],L="ABCD";
+  var h='<span class="tag">'+q.tag+'</span><h2>'+(cur+1)+'. '+q.q+'</h2>';
+  S.opts[qi].forEach(function(oi,k){
+    h+='<button class="opt'+(S.ans[qi]===oi?' sel':'')+'" data-oi="'+oi+'"><span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span></button>';
+  });
+  $("qc").innerHTML=h;
+  $("pv").disabled=cur===0;
+  $("nx").textContent=cur===9?"Submit":"Next";
+  var n=Object.keys(S.ans).length;
+  $("ct").textContent=n+" / 10 answered";
+  $("pg").style.width=(n/10*100)+"%";
+  var d="";for(var i=0;i<10;i++){var x=S.order[i];d+='<button class="dot'+(S.ans[x]!==undefined?' done':'')+(i===cur?' cur':'')+'" data-i="'+i+'" aria-label="Go to question '+(i+1)+'">'+(i+1)+'</button>'}
+  $("dots").innerHTML=d;
+}
+function clock(){
+  var l=left();$("tm").textContent=fmt(l);$("tm").classList.toggle("low",l<=60);
+  if(l<=0&&!done){finish("Time is up. Your answers were submitted automatically.")}
+}
+function begin(){
+  show("run");guard=true;cur=S.cur||0;render();clock();
+  tick=setInterval(clock,500);
+}
+function finish(why){
+  if(done)return;done=true;guard=false;clearInterval(tick);
+  var score=0,det=[],rows=[];
+  Q.forEach(function(q,i){
+    var a=S.ans[i],ok=a===q.a;if(ok)score+=PTS;
+    det.push("Q"+q.id+":"+(a===undefined?"-":"ABCD"[a])+(ok?"+":"x"));
+  });
+  var used=Math.max(0,Math.min(DURATION,Math.floor((Math.min(now(),endAt())-S.start)/1000)));
+  S.submitted=true;S.result={score:score,used:used,detail:det.join(" "),why:why||""};save();
+  showEnd(why);
+  send(S.name,score,used,det.join(" ")+(why&&why.indexOf("Time")===0?" [auto]":(why===LEFT?" [left]":"")));
+}
+function showEnd(why){
+  show("end");var r=S.result,L="ABCD";
+  $("why").textContent=why||"";
+  $("sc").textContent=r.score+" / "+(Q.length*PTS);
+  $("nm2").textContent=S.name+" \u00b7 "+fmt(r.used)+" used";
+  var p=r.score/(Q.length*PTS);var pc=Math.round(p*100);var gr=pc>=90?"Excellent":pc>=75?"Very good":pc>=60?"Good":"Needs review";$("gr").textContent=pc+"% \u00b7 "+gr;
+  $("msg").textContent=p>=1?"Perfect. Excellent work!":p>=.8?"Very strong. Check the ones you missed below.":p>=.5?"Good start. Review the explanations below.":"Review the explanations below and try again with Mr. Ayman Abo3Gor's videos.";
+  var h="";
+  S.order.forEach(function(qi,n){
+    var q=Q[qi],a=S.ans[qi],ok=a===q.a;
+    h+='<div class="card rv"><span class="tag" style="background:#ffffff2e;border:1px solid #ffffff55;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700">'+q.tag+'</span><h3>'+(n+1)+'. '+q.q+'</h3>';
+    S.opts[qi].forEach(function(oi,k){
+      var c=oi===q.a?" right":(oi===a?" wrong":"");
+      h+='<div class="opt'+c+'" style="cursor:default"><span class="k">'+L[k]+'</span><span>'+q.o[oi]+(oi===a?' (your answer)':'')+(oi===q.a?' \u2713':'')+'</span></div>';
+    });
+    h+='<p class="st '+(ok?'ok':'no')+'">'+(ok?'Correct +5':(a===undefined?'Not answered 0':'Incorrect 0'))+'</p><div class="exp">'+q.e+'</div></div>';
+  });
+  $("rv").innerHTML=h;window.scrollTo(0,0);
+}
+// ---- result delivery (Google Form, no-cors; queued and retried if offline) ----
+function post(p){
+  var fd=new URLSearchParams();fd.append(F.name,p.name);fd.append(F.score,String(p.score));fd.append(F.time,String(p.used));fd.append(F.detail,p.detail);
+  return fetch(SUBMIT_URL,{method:"POST",mode:"no-cors",body:fd,keepalive:true});
+}
+function send(name,score,used,detail){
+  var p={name:name,score:score,used:used,detail:detail};
+  $("sv").textContent="Sending your result to Mr. Ayman Abo3Gor...";
+  post(p).then(function(){$("sv").textContent="Your result was sent to Mr. Ayman Abo3Gor.";try{localStorage.removeItem("qc3_pending")}catch(e){}})
+  .catch(function(){$("sv").textContent="No connection. Keep this page open, your result will be sent when you are back online.";try{localStorage.setItem("qc3_pending",JSON.stringify(p))}catch(e){}});
+}
+window.addEventListener("online",function(){try{var p=JSON.parse(localStorage.getItem("qc3_pending"));if(p){post(p).then(function(){localStorage.removeItem("qc3_pending");$("sv").textContent="Your result was sent to Mr. Ayman Abo3Gor."})}}catch(e){}});
+// ---- config, server time, window ----
+function fmtT(iso){try{return new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:true}).format(new Date(iso))+" (Cairo time)"}catch(e){return iso}}
+function norm(n){return n.toLowerCase().replace(/\s+/g," ").trim()}
+function blockMsg(t,m){$("bt").textContent=t;$("bm").textContent=m;show("blocked")}
+function checkWindow(){
+  var n=now();
+  if(CFG.open&&n<Date.parse(CFG.open)){blockMsg("Quiz not open yet","This quiz opens on "+fmtT(CFG.open)+(CFG.close?" and closes on "+fmtT(CFG.close):"")+". Come back then.");return false}
+  if(CFG.close&&n>=Date.parse(CFG.close)){blockMsg("Quiz closed","This quiz closed on "+fmtT(CFG.close)+". Please contact Mr. Ayman Abo3Gor.");return false}
+  return true;
+}
+function loadCfg(){
+  return fetch("quiz3-config.json?t="+Date.now(),{cache:"no-store"}).then(function(r){
+    var d=r.headers.get("date");if(d){var t=Date.parse(d);if(!isNaN(t))SKEW=t-Date.now()}
+    return r.json();
+  }).then(function(c){if(c.open)CFG.open=c.open;if(c.close)CFG.close=c.close;if(c.namesUrl)CFG.namesUrl=c.namesUrl;if(c.duration)DURATION=c.duration;$("dmin").textContent=Math.round(DURATION/60)}).catch(function(){});
+}
+function usedNames(){
+  if(!CFG.namesUrl)return Promise.resolve([]);
+  var ctl=window.AbortController?new AbortController():null;var tm=setTimeout(function(){ctl&&ctl.abort()},4000);
+  return fetch(CFG.namesUrl+(CFG.namesUrl.indexOf("?")>-1?"&":"?")+"t="+Date.now(),{cache:"no-store",signal:ctl?ctl.signal:undefined}).then(function(r){return r.text()}).then(function(t){clearTimeout(tm);
+    return t.split(/\r?\n/).map(function(x){return norm(x.replace(/^"|"$/g,"").replace(/""/g,'"'))}).filter(Boolean)}).catch(function(){clearTimeout(tm);return []});
+}
+
+// ---- anti-cheat: leaving the page submits ----
+var guard=false,LEFT="Submitted automatically because you left the quiz page.";
+function leave(){if(!guard||done||!S||S.submitted)return;finish(LEFT)}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")leave()});
+window.addEventListener("blur",function(){leave()});
+window.addEventListener("pagehide",function(){leave()});
+window.addEventListener("beforeunload",function(){leave()});
+// ---- events ----
+$("nm").addEventListener("input",function(){$("go").disabled=this.value.trim().length<2;$("err").textContent=""});
+$("nm").addEventListener("keydown",function(e){if(e.key==="Enter"&&!$("go").disabled)$("go").click()});
+$("go").addEventListener("click",function(){
+  var name=$("nm").value.trim();$("go").disabled=true;$("err").textContent="Checking...";
+  loadCfg().then(function(){
+    if(!checkWindow())return;
+    return usedNames().then(function(list){
+      if(list.indexOf(norm(name))>-1){$("err").textContent="This name has already taken the quiz. Each student can enter only once.";$("go").disabled=false;return}
+      if(load()){blockMsg("Already started","This device has already been used for this quiz. Each student can enter only once.");return}
+      S=newState(name);save();
+      post({name:name,score:"",used:"",detail:"STARTED"}).catch(function(){});
+      $("err").textContent="";begin();
+    });
+  });
+});
+$("qc").addEventListener("click",function(e){
+  var b=e.target.closest(".opt");if(!b||done)return;
+  S.ans[S.order[cur]]=+b.getAttribute("data-oi");S.cur=cur;save();render();
+});
+$("nx").addEventListener("click",function(){
+  if(cur<9){cur++;S.cur=cur;save();render();return}
+  var n=Object.keys(S.ans).length;
+  guard=false;if(n<10&&!confirm("You answered "+n+" of 10. Submit anyway?")){guard=true;return}
+  finish("Submitted.");
+});
+$("pv").addEventListener("click",function(){if(cur>0){cur--;S.cur=cur;save();render()}});
+$("dots").addEventListener("click",function(e){var b=e.target.closest(".dot");if(b){cur=+b.getAttribute("data-i");S.cur=cur;save();render()}});
+// ---- start-up ----
+loadCfg().then(function(){
+  var old=load();
+  if(old&&old.start&&old.order){S=old;
+    if(S.submitted){done=true;showEnd(S.result.why)}
+    else if(left()>0){finish(LEFT)}
+    else{finish("Time is up. Your answers were submitted automatically.")}
+    return;
+  }
+  if(CFG.open||CFG.close){
+    var t=[];if(CFG.open)t.push("Opens: "+fmtT(CFG.open));if(CFG.close)t.push("Closes: "+fmtT(CFG.close));$("win").textContent=t.join(" \u00b7 ");
+  }
+  checkWindow();
+});
+})();
+</script>
+</body>
+</html>
