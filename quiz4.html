@@ -56,6 +56,7 @@ button{font:inherit;cursor:pointer}
 .note{font-size:13px;color:var(--soft);margin-top:10px}
 .hidden{display:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em;line-height:1.15}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em}.fr>span:last-child{padding:0 .2em}sup{font-size:.7em;vertical-align:super;line-height:0}
 </style>
 </head>
 <body>
@@ -121,6 +122,10 @@ var Q=[
 {id:9,tag:"Concept 2 \u00b7 Exponential Equations",q:"Solve (3/4)^(x + 2) = 16/9.",o:["x = 0", "x = 4", "x = \u22122", "x = \u22124"],a:3,e:"16/9 = (4/3)\u00b2 = (3/4)\u207b\u00b2. So (3/4)^(x + 2) = (3/4)\u207b\u00b2. The bases are equal, so x + 2 = \u22122, which gives x = \u22124."},
 {id:10,tag:"Concept 2 \u00b7 Exponential Equations",q:"Solve 2^(x\u00b2) = 8^(x + 6).",o:["x = 6 only", "x = \u22126 or x = 3", "x = 6 or x = \u22123", "x = 3 or x = \u22122"],a:2,e:"8 = 2\u00b3, so 8^(x + 6) = 2^(3x + 18). Then x\u00b2 = 3x + 18, so x\u00b2 \u2212 3x \u2212 18 = 0, which factors as (x \u2212 6)(x + 3) = 0. So x = 6 or x = \u22123."}
 ];
+function M(t){t=String(t);
+ t=t.replace(/\^\(([^)]*)\)/g,'<sup>$1</sup>').replace(/\^([A-Za-z0-9]+)/g,'<sup>$1</sup>');
+ t=t.replace(/([A-Za-z0-9\u2070-\u2079\u00b2\u00b3\u00b9\u207b]+) ?\/ ?([A-Za-z0-9\u2070-\u2079\u00b2\u00b3\u00b9\u207b]+)/g,'<span class="fr"><span>$1</span><span>$2</span></span>');
+ return t}
 var $=function(i){return document.getElementById(i)};
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
@@ -140,9 +145,9 @@ function left(){return Math.max(0,Math.ceil((endAt()-now())/1000))}
 function show(id){["start","run","end","blocked"].forEach(function(x){$(x).classList.toggle("hidden",x!==id)})}
 function render(){
   var qi=S.order[cur],q=Q[qi],L="ABCD";
-  var h='<span class="tag">'+q.tag+'</span><h2>'+(cur+1)+'. '+q.q+'</h2>';
+  var h='<span class="tag">'+q.tag+'</span><h2>'+(cur+1)+'. '+M(q.q)+'</h2>';
   S.opts[qi].forEach(function(oi,k){
-    h+='<button class="opt'+(S.ans[qi]===oi?' sel':'')+'" data-oi="'+oi+'"><span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span></button>';
+    h+='<button class="opt'+(S.ans[qi]===oi?' sel':'')+'" data-oi="'+oi+'"><span class="k">'+L[k]+'</span><span>'+M(q.o[oi])+'</span></button>';
   });
   $("qc").innerHTML=h;
   $("pv").disabled=cur===0;
@@ -183,12 +188,12 @@ function showEnd(why){
   var h="";
   S.order.forEach(function(qi,n){
     var q=Q[qi],a=S.ans[qi],ok=a===q.a;
-    h+='<div class="card rv"><span class="tag" style="background:#ffffff2e;border:1px solid #ffffff55;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700">'+q.tag+'</span><h3>'+(n+1)+'. '+q.q+'</h3>';
+    h+='<div class="card rv"><span class="tag" style="background:#ffffff2e;border:1px solid #ffffff55;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700">'+q.tag+'</span><h3>'+(n+1)+'. '+M(q.q)+'</h3>';
     S.opts[qi].forEach(function(oi,k){
       var c=oi===q.a?" right":(oi===a?" wrong":"");
-      h+='<div class="opt'+c+'" style="cursor:default"><span class="k">'+L[k]+'</span><span>'+q.o[oi]+(oi===a?' (your answer)':'')+(oi===q.a?' \u2713':'')+'</span></div>';
+      h+='<div class="opt'+c+'" style="cursor:default"><span class="k">'+L[k]+'</span><span>'+M(q.o[oi])+(oi===a?' (your answer)':'')+(oi===q.a?' \u2713':'')+'</span></div>';
     });
-    h+='<p class="st '+(ok?'ok':'no')+'">'+(ok?'Correct +5':(a===undefined?'Not answered 0':'Incorrect 0'))+'</p><div class="exp">'+q.e+'</div></div>';
+    h+='<p class="st '+(ok?'ok':'no')+'">'+(ok?'Correct +5':(a===undefined?'Not answered 0':'Incorrect 0'))+'</p><div class="exp">'+M(q.e)+'</div></div>';
   });
   $("rv").innerHTML=h;window.scrollTo(0,0);
 }
