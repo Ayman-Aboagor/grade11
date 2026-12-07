@@ -61,6 +61,12 @@ button{font:inherit;cursor:pointer}
 .root .rad{display:inline-block;border-top:2px solid currentColor;padding:.1em .24em 0 .06em;margin-left:-.14em;line-height:1.3}
 h2{text-wrap:balance}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em;line-height:1.15}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em}.fr>span:last-child{padding:0 .2em}sup{font-size:.7em;vertical-align:super;line-height:0}
+
+#ghost{position:fixed;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none;z-index:99999;background:radial-gradient(circle at 50% 45%,rgba(12,18,44,.30),rgba(3,6,18,.72))}
+#ghost.on{display:flex;animation:gfade .5s ease-in 1.5s forwards}
+#ghost svg{width:min(56vw,240px);height:auto;filter:drop-shadow(0 0 26px rgba(150,215,255,.75));animation:gjolt .2s linear 0s 9 alternate}
+@keyframes gjolt{from{transform:translate(-8px,6px) rotate(-2.5deg) scale(1.02)}to{transform:translate(8px,-6px) rotate(2.5deg) scale(1.08)}}
+@keyframes gfade{to{opacity:0}}
 </style>
 </head>
 <body>
@@ -171,6 +177,15 @@ function begin(){
   show("run");guard=true;cur=S.cur||0;render();clock();
   tick=setInterval(clock,500);
 }
+
+// ---- results-screen surprise (Web Audio, no files) ----
+var AC=null,surprised=false;
+function audioCtx(){try{if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C()}if(AC.state==="suspended"){try{AC.resume()}catch(e){}}return AC}catch(e){return null}}
+function blip(a,f,t,dur,type,vol){try{var o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vol,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+0.03)}catch(e){}}
+function playCheer(){var a=audioCtx();if(!a)return;try{var t=a.currentTime+0.03;[523.25,659.25,783.99,1046.5,1318.51].forEach(function(f,i){blip(a,f,t+i*0.1,0.55,"triangle",0.22)});blip(a,1046.5,t+0.52,0.9,"sine",0.16);blip(a,1567.98,t+0.64,0.85,"sine",0.12);var o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.setValueAtTime(700,t+0.45);o.frequency.exponentialRampToValueAtTime(2800,t+1.05);g.gain.setValueAtTime(0.0001,t+0.45);g.gain.linearRampToValueAtTime(0.11,t+0.56);g.gain.exponentialRampToValueAtTime(0.0001,t+1.15);o.connect(g);g.connect(a.destination);o.start(t+0.45);o.stop(t+1.2)}catch(e){}}
+function playScare(){var a=audioCtx();if(!a)return;try{var t=a.currentTime+0.02;var o=a.createOscillator(),g=a.createGain();o.type="sawtooth";o.frequency.setValueAtTime(340,t);o.frequency.exponentialRampToValueAtTime(48,t+0.9);g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(0.24,t+0.05);g.gain.exponentialRampToValueAtTime(0.0001,t+1.0);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+1.05);blip(a,466.16,t,0.8,"square",0.1);blip(a,220,t+0.1,0.9,"sawtooth",0.12)}catch(e){}}
+function showGhost(){try{var g=$("ghost");if(!g)return;g.classList.add("on");setTimeout(function(){try{g.classList.remove("on")}catch(e){}},2000)}catch(e){}}
+function surprise(score){try{if(surprised)return;surprised=true;if(score>0){playCheer()}else{playScare();showGhost()}}catch(e){}}
 function finish(why){
   if(done)return;done=true;guard=false;clearInterval(tick);
   var score=0,det=[],rows=[];
@@ -181,6 +196,7 @@ function finish(why){
   var used=Math.max(0,Math.min(DURATION,Math.floor((Math.min(now(),endAt())-S.start)/1000)));
   S.submitted=true;S.result={score:score,used:used,detail:det.join(" "),why:why||""};save();
   showEnd(why);
+  surprise(score);
   send(S.name,score,used,det.join(" ")+(why&&why.indexOf("Time")===0?" [auto]":(why===LEFT?" [left]":"")));
 }
 function showEnd(why){
@@ -288,5 +304,7 @@ loadCfg().then(function(){
 });
 })();
 </script>
+
+<div id="ghost" aria-hidden="true"><svg viewBox="0 0 100 124" xmlns="http://www.w3.org/2000/svg"><path d="M50 6C29 6 17 22 17 41v73l11-9 11 9 11-9 11 9 11-9 11 9V41C83 22 71 6 50 6z" fill="#eef6ff" stroke="#9fd2ff" stroke-width="2.5"/><ellipse cx="37" cy="46" rx="8" ry="11" fill="#131a30"/><ellipse cx="63" cy="46" rx="8" ry="11" fill="#131a30"/><ellipse cx="50" cy="78" rx="9" ry="13" fill="#131a30"/></svg></div>
 </body>
 </html>
