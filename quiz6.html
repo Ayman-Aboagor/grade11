@@ -56,7 +56,10 @@ button{font:inherit;cursor:pointer}
 .note{font-size:13px;color:var(--soft);margin-top:10px}
 .hidden{display:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.root{display:inline-block;white-space:nowrap;max-width:100%}.rad{display:inline-block;border-top:1.6px solid currentColor;padding:.4em .2em 0 .1em;margin-left:-.1em;line-height:1.2}
+.root{display:inline-block;white-space:nowrap;max-width:100%;margin-right:.08em}
+.root .rs{font-size:1.75em;line-height:.6;display:inline-block;vertical-align:.08em}
+.root .rad{display:inline-block;border-top:2px solid currentColor;padding:.1em .24em 0 .06em;margin-left:-.14em;line-height:1.3}
+h2{text-wrap:balance}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em;line-height:1.15}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em}.fr>span:last-child{padding:0 .2em}sup{font-size:.7em;vertical-align:super;line-height:0}
 </style>
 </head>
@@ -124,7 +127,7 @@ var Q=[
 {"id": 10, "tag": "G · Mixed paper", "q": "Factor P(x) = x⁴ − 5x² + 6 completely over the complex numbers.", "o": ["(x − √2)(x + √2)(x − √3)(x + √3)", "(x² − 2)(x² − 3)", "(x − 2)(x + 2)(x − 3)(x + 3)", "(x − √2)(x + √2)(x² − 3)"], "a": 0, "e": "Treat it as a quadratic in x²: x⁴ − 5x² + 6 = (x² − 2)(x² − 3). Each factor splits over the reals: x² − 2 = (x − √2)(x + √2) and x² − 3 = (x − √3)(x + √3). The zeros are ±√2 and ±√3, so stopping at (x² − 2)(x² − 3) is not complete."}
 ];
 function M(t){t=String(t);
- t=t.replace(/\u221a\{([^}]*)\}/g,'<span class="root">\u221a<span class="rad">$1</span></span>');
+ t=t.replace(/\u221a\{([^}]*)\}/g,'<span class="root"><span class="rs">\u221a</span><span class="rad">$1</span></span>');
  t=t.replace(/\^\(([^)]*)\)/g,'<sup>$1</sup>').replace(/\^([A-Za-z0-9]+)/g,'<sup>$1</sup>');
  t=t.replace(/([A-Za-z0-9\u2070-\u2079\u00b2\u00b3\u00b9\u207b]+) ?\/ ?([A-Za-z0-9\u2070-\u2079\u00b2\u00b3\u00b9\u207b]+)/g,'<span class="fr"><span>$1</span><span>$2</span></span>');
  return t}
