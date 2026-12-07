@@ -10,6 +10,8 @@
 *{box-sizing:border-box}
 :root{--navy:#0b1437;--blue:#2a46c8;--gold:#ffd166;--violet:#7c3aed;--ink:#fff;--soft:#c9d3ff;--ok:#2ee59d;--bad:#ff5d73}
 html,body{margin:0;background:var(--navy);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html,body,.wrap,.card{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input[type=text]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 body{min-height:100vh;background:radial-gradient(900px 500px at 85% -10%,#2a46c855,transparent 60%),radial-gradient(700px 480px at -10% 110%,#7c3aed40,transparent 60%),var(--navy)}
 .wrap{max-width:760px;margin:0 auto;padding:18px 16px 80px}
 .top{display:flex;align-items:center;gap:12px;padding:6px 0 14px}
@@ -81,7 +83,7 @@ h2{text-wrap:balance}
     <h1>LO1 <em>Exam 2</em></h1><p class="muted" style="margin-top:0">MA.2.01 · Polynomial and Absolute Value Functions</p>
     <p class="muted">10 multiple-choice questions across the whole learning outcome: polynomials and operations, roots and the theorems, graphs and symmetry, domain and range, inverses, and absolute value. Work each one out step by step before you choose. Your score appears right after you finish.</p>
     <div class="chips"><span class="chip">&#9201; <span id="dmin">30</span> minutes</span><span class="chip">10 questions</span><span class="chip">50 points</span><span class="chip">One attempt only</span></div><p id="win" class="muted"></p>
-    <p class="muted">You can enter the quiz only once. Once you start you have 30 minutes. If you switch to another app, take a notification or lock the screen, the timer stops and your answers are kept; it starts again from where it stopped when you come back. Your quiz is submitted only when you press Submit or when the 30 minutes really run out. Questions and answer choices are shuffled for each student.</p><p class="muted" dir="rtl" style="font-weight:700;color:var(--gold)">لو خرجت من الصفحة الوقت بيقف، وبيكمل من حيث وقف لما ترجع، وإجاباتك محفوظة.</p><p id="err" class="note" style="color:#ff9aa8;font-weight:700"></p>
+    <p class="muted">You can enter the quiz only once. Once you start you have 30 minutes. <b>Stay on this page.</b> If you switch to another app, tab or window, pull down a notification, open anything over the page, or close it, your quiz is submitted automatically at once and cannot be reopened. Your answers are also submitted automatically when time ends. Questions and answer choices are shuffled for each student, so no two papers are in the same order.</p><p class="muted" dir="rtl" style="font-weight:700;color:var(--gold)">لو خرجت من الصفحة الامتحان بيتسلّم على طول ومش هتقدر تدخله تاني.</p><p id="err" class="note" style="color:#ff9aa8;font-weight:700"></p>
     <label class="n" for="nm">Your full name</label>
     <input id="nm" type="text" autocomplete="name" maxlength="60" placeholder="Type your name" />
     <button id="go" class="btn" disabled>Start the quiz</button>
@@ -97,7 +99,7 @@ h2{text-wrap:balance}
     <div id="qc" class="card q"></div>
     <div class="nav"><button id="pv" class="btn ghost">Back</button><button id="nx" class="btn">Next</button></div>
     <div id="dots" class="dots" aria-label="Questions"></div>
-    <p class="note">You can go back and change answers until you press Submit or time runs out. If you leave the page the timer stops and carries on from where it stopped when you come back; your answers are kept.</p>
+    <p class="note">You can go back and change answers until you press Submit or time runs out. Leaving this page submits the quiz.</p>
   </section>
 
   <section id="end" class="hidden">
@@ -120,7 +122,7 @@ h2{text-wrap:balance}
 var DURATION=1800; // seconds (can be overridden by quiz-config.json)
 var CFG={open:null,close:null,namesUrl:""};
 var PTS=5;
-var SUBMIT_URL="https://docs.google.com/forms/d/e/1FAIpQLSc1Uqoo27v7oZ2ABQTp3K8TOcZADhYdKpMZM66YyjFP9ifZPw/formResponse"; // Google Form formResponse endpoint
+var SUBMIT_URL="https://docs.google.com/forms/d/e/1FAIpQLSc-REM1UcZS0Waxn2gMtQhUbJnmSk0D3tpOpqEP7eRLgM7jFg/formResponse"; // Google Form formResponse endpoint
 var F={name:"entry.4034656",score:"entry.1514862726",time:"entry.2104977176",detail:"entry.1978052661"};
 var KEY="qc7_state_v1";
 // ---- questions (answer index in `a`, lightly encoded) ----
@@ -178,8 +180,8 @@ function clock(){
   if(l<=0&&!done){finish("Time is up. Your answers were submitted automatically.")}
 }
 function begin(){
-  show("run");cur=S.cur||0;render();clock();
-  if(!tick)tick=setInterval(clock,500);
+  show("run");guard=true;cur=S.cur||0;render();clock();
+  tick=setInterval(clock,500);
 }
 
 // ---- results-screen surprise (Web Audio, no files) ----
@@ -213,7 +215,7 @@ function playScare(){var a=audioCtx();if(!a)return;try{
 function showGhost(){try{var g=$("ghost");if(!g)return;g.classList.add("on");setTimeout(function(){try{g.classList.remove("on")}catch(e){}},1750)}catch(e){}}
 function surprise(score){try{if(surprised)return;surprised=true;if(score>0){playCheer()}else{playScare();showGhost()}}catch(e){}}
 function finish(why){
-  if(done)return;done=true;clearInterval(tick);tick=null;
+  if(done)return;done=true;guard=false;clearInterval(tick);
   var score=0,det=[],rows=[];
   Q.forEach(function(q,i){
     var a=S.ans[i],ok=a===q.a;if(ok)score+=PTS;
@@ -222,8 +224,9 @@ function finish(why){
   var used=Math.max(0,Math.min(DURATION,Math.floor((Math.min(now(),endAt())-S.start)/1000)));
   S.submitted=true;S.result={score:score,used:used,detail:det.join(" "),why:why||""};save();
   showEnd(why);
+  try{history.pushState({q:"done"},"",location.href)}catch(e){}
   surprise(score);
-  send(S.name,score,used,det.join(" ")+(why&&why.indexOf("Time")===0?" [auto]":""));
+  send(S.name,score,used,det.join(" ")+(why&&why.indexOf("Time")===0?" [auto]":(why===LEFT?" [left]":"")));
 }
 function showEnd(why){
   show("end");var r=S.result,L="ABCD";
@@ -279,24 +282,30 @@ function usedNames(){
     return t.split(/\r?\n/).map(function(x){return norm(x.replace(/^"|"$/g,"").replace(/""/g,'"'))}).filter(Boolean)}).catch(function(){clearTimeout(tm);return []});
 }
 
-// ---- leaving the page pauses the clock, it never submits ----
-function pauseClock(){
-  if(done||!S||S.submitted||S.pausedAt)return;
-  S.pausedAt=now();save();
-  if(tick){clearInterval(tick);tick=null}
-}
-function resumeClock(){
-  if(done||!S||S.submitted)return;
-  if(S.pausedAt){var d=now()-S.pausedAt;if(d>0)S.start+=d;S.pausedAt=null;save()}
-  if(!tick){clock();tick=setInterval(clock,500)}
-}
-document.addEventListener("visibilitychange",function(){
-  if(document.visibilityState==="hidden"){pauseClock()}else{resumeClock()}
+// ---- anti-cheat: leaving the page submits ----
+var guard=false,LEFT="Submitted automatically because you left the quiz page.";
+function leave(){if(!guard||done||!S||S.submitted)return;finish(LEFT)}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")leave()});
+// ---- anti-copy: no selecting, copying, pasting, right-click or long-press menu ----
+(function(){
+  var stop=function(e){try{e.preventDefault()}catch(x){};return false};
+  ["copy","cut","paste","contextmenu","selectstart","dragstart"].forEach(function(t){document.addEventListener(t,stop,true)});
+  document.addEventListener("keydown",function(e){
+    var k=(e.key||"").toLowerCase(),m=e.ctrlKey||e.metaKey;
+    if(m&&(k==="c"||k==="x"||k==="a"||k==="p"||k==="s"||k==="u"))return stop(e);
+    if(k==="f12")return stop(e);
+  },true);
+})();
+// ---- the back button never lands on a live paper ----
+window.addEventListener("popstate",function(){
+  try{
+    if(done){showEnd(S&&S.result?S.result.why:"");history.pushState({q:"done"},"",location.href)}
+    else if(S&&!S.submitted){finish(LEFT)}
+  }catch(e){}
 });
-window.addEventListener("blur",pauseClock);
-window.addEventListener("focus",resumeClock);
-window.addEventListener("pagehide",pauseClock);
-document.addEventListener("resume",resumeClock);
+window.addEventListener("blur",function(){leave()});
+window.addEventListener("pagehide",function(){leave()});
+window.addEventListener("beforeunload",function(){leave()});
 // ---- events ----
 $("nm").addEventListener("input",function(){$("go").disabled=this.value.trim().length<2;$("err").textContent=""});
 $("nm").addEventListener("keydown",function(e){if(e.key==="Enter"&&!$("go").disabled)$("go").click()});
@@ -320,7 +329,7 @@ $("qc").addEventListener("click",function(e){
 $("nx").addEventListener("click",function(){
   if(cur<9){cur++;S.cur=cur;save();render();return}
   var n=Object.keys(S.ans).length;
-  if(n<10&&!confirm("You answered "+n+" of 10. Submit anyway?")){return}
+  guard=false;if(n<10&&!confirm("You answered "+n+" of 10. Submit anyway?")){guard=true;return}
   finish("Submitted.");
 });
 $("pv").addEventListener("click",function(){if(cur>0){cur--;S.cur=cur;save();render()}});
@@ -329,9 +338,8 @@ $("dots").addEventListener("click",function(e){var b=e.target.closest(".dot");if
 loadCfg().then(function(){
   var old=load();
   if(old&&old.start&&old.order){S=old;
-    if(S.pausedAt){var away=now()-S.pausedAt;if(away>0)S.start+=away;S.pausedAt=null;save()}
-    if(S.submitted){done=true;showEnd(S.result.why)}
-    else if(left()>0){begin()}
+    if(S.submitted){done=true;showEnd(S.result.why);try{history.pushState({q:"done"},"",location.href)}catch(e){}}
+    else if(left()>0){finish(LEFT)}
     else{finish("Time is up. Your answers were submitted automatically.")}
     return;
   }
