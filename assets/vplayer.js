@@ -53,7 +53,7 @@ function badge(){
 function open(href,title,a){
   var p=parse(href);if(!p)return false;
   if(!root)build();
-  last=a;titleEl.textContent=title;tagEl.textContent=badge();extEl.href=href;
+  last=a;titleEl.textContent=title;tagEl.textContent=badge();extEl.href=href;extEl.textContent=p.k==='v'?'Open the file in a new tab':'Open on YouTube';
   stage.textContent='';
   var el;
   if(p.k==='v'){el=document.createElement('video');el.controls=true;el.autoplay=true;el.playsInline=true;el.src=p.src;}
