@@ -45,7 +45,7 @@ function onKey(e){
   else if(e.key==='Tab'){var f=[closeBtn,extEl];var i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+2)%2].focus();}
 }
 document.addEventListener('keydown',onKey);
-var ORDER=['polynomials','rational','permutations','binomial','probability','friction','wep','workenergy','conservation'];
+var ORDER=['polynomials','rational','permutations','binomial','probability','friction','wep','workenergy','conservation','power'];
 function badge(){
   var m=location.hash.match(/\/lo\/([a-z]+)/),i=m?ORDER.indexOf(m[1]):-1;
   return i<0?'Concept':'Concept '+(i+1);
